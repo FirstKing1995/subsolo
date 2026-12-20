@@ -129,3 +129,23 @@ details.how .body{padding:0 16px 14px}
 .rlist li.you .nm{color:var(--lamp)}
 .rlist .msg{display:block;padding:18px;text-align:center;color:var(--dust)}
 .rme{font-size:13px;color:var(--dust);min-height:18px;margin:0 0 12px}
+
+/* ---------- ícones, prêmios, oficina, rodapé ---------- */
+[hidden]{display:none!important}
+.btns svg,.quick svg,.pad svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.btns button{display:grid;place-items:center;font-size:20px;padding:0}
+svg .cheio{fill:currentColor}
+#btnMute .corte{display:none}#btnMute.mudo{opacity:.5}#btnMute.mudo .corte{display:inline}#btnMute.mudo .onda{display:none}
+.premios{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.pepitas{margin:0;font-size:14px;font-weight:600;color:var(--ochre)}
+.premio{border-color:var(--ochre);background:rgba(224,161,58,.12)}
+.temas{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.tema{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--edge);text-align:left}
+.tema.on{box-shadow:inset 0 0 0 2px var(--ochre)}
+.tema canvas{grid-column:1/-1;grid-row:2;width:100%;height:auto}
+.tema .ghost{font-size:13px;padding:7px 12px;text-decoration:none}
+.tema .ghost:disabled{opacity:.6;cursor:default}
+.pe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:14px;font-size:12px;color:var(--dust)}
+.pe a{color:var(--dust);padding:4px 0}.pe .link-completo{color:var(--lamp);font-weight:600}
+.pe span{padding:4px 0}
+.inicio{margin:0 0 18px}

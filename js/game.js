@@ -397,7 +397,7 @@ function updateLevel(){
   }
 }
 
-/* ---------------- TROCA DE GEMAS (Bejeweled) ---------------- */
+/* ---------------- TROCA DE GEMAS ---------------- */
 function trySwap(k1,k2){
   if(S.state!=='fall')return;
   const a=cellK(k1),b=cellK(k2);
@@ -467,13 +467,37 @@ function updateHUD(){
 }
 
 /* ---------------- SPRITES ---------------- */
-let cache={};
+let cache={},tema='classico';
 function poly(n,rad,rot,cx,cy){const p=[];for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n;p.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad]);}return p;}
 function path(g,pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();}
+/* Visuais de gema da oficina. A cor e o número de lados são os mesmos em todos: muda só o acabamento. */
+function gemaVitral(g,G,s,cx,cy,R0){
+  const out=poly(G.sides,R0,G.rot,cx,cy);g.lineJoin='round';
+  for(let i=0;i<G.sides;i++){const j=(i+1)%G.sides;path(g,[out[i],out[j],[cx,cy]]);g.fillStyle=G.pal[i%2?1:0];g.globalAlpha=i%2?1:.8;g.fill();}
+  g.globalAlpha=1;g.strokeStyle='#120806';g.lineWidth=Math.max(1,s*.035);
+  if(G.sides<=8)out.forEach(p=>{g.beginPath();g.moveTo(cx,cy);g.lineTo(p[0],p[1]);g.stroke();});
+  g.beginPath();g.arc(cx,cy,R0*.34,0,Math.PI*2);g.fillStyle=G.pal[1];g.fill();g.stroke();
+  path(g,out);g.lineWidth=Math.max(1.5,s*.06);g.stroke();
+}
+function gemaNeon(g,G,s,cx,cy,R0){
+  const out=poly(G.sides,R0*.94,G.rot,cx,cy),inn=poly(G.sides,R0*.5,G.rot,cx,cy);g.lineJoin='round';
+  path(g,out);g.fillStyle=G.pal[2];g.fill();
+  g.shadowColor=G.pal[1];g.shadowBlur=s*.16;g.strokeStyle=G.pal[1];g.lineWidth=Math.max(2,s*.085);path(g,out);g.stroke();
+  path(g,inn);g.fillStyle=G.pal[1];g.fill();g.shadowBlur=0;
+  path(g,out);g.strokeStyle=G.pal[0];g.lineWidth=Math.max(1,s*.025);g.stroke();
+}
+function gemaRuna(g,G,s,cx,cy,R0){
+  cy=s/2;const r=s*.42,gr=g.createLinearGradient(0,0,s,s);gr.addColorStop(0,G.pal[0]);gr.addColorStop(.35,G.pal[1]);gr.addColorStop(1,G.pal[2]);
+  roundRect(g,cx-r,cy-r,r*2,r*2,s*.14);g.fillStyle=gr;g.fill();
+  g.strokeStyle='#ffd98a';g.lineWidth=Math.max(1,s*.04);roundRect(g,cx-r+s*.03,cy-r+s*.03,r*2-s*.06,r*2-s*.06,s*.11);g.stroke();
+  const p=poly(G.sides,s*.24,G.rot,cx,cy+(G.sides===3?s*.03:0));g.lineJoin='round';
+  path(g,p);g.strokeStyle='rgba(20,8,4,.75)';g.lineWidth=Math.max(2,s*.13);g.stroke();g.strokeStyle='#fff3cf';g.lineWidth=Math.max(1,s*.055);g.stroke();
+}
 function gemSprite(ci){
-  const s=Math.max(8,Math.round(S.cs*DPR)),key='g'+ci+'_'+s;if(cache[key])return cache[key];
+  const s=Math.max(8,Math.round(S.cs*DPR)),key='g'+ci+'_'+tema+'_'+s;if(cache[key])return cache[key];
   const cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');
   const G=GEMS[ci],cx=s/2,cy=s/2+(G.sides===3?s*.05:0),R0=s*(G.sides===3?.47:G.sides===4&&G.rot===0?.46:.41);
+  if(tema!=='classico'){(tema==='vitral'?gemaVitral:tema==='neon'?gemaNeon:gemaRuna)(g,G,s,cx,cy,R0);return cache[key]=cv;}
   const out=poly(G.sides,R0,G.rot,cx,cy),inn=poly(G.sides,R0*.52,G.rot,cx-s*.02,cy-s*.03);
   g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=s*.06;g.shadowOffsetY=s*.03;
   const gr=g.createLinearGradient(0,0,s,s);gr.addColorStop(0,G.pal[0]);gr.addColorStop(.45,G.pal[1]);gr.addColorStop(1,G.pal[2]);
@@ -619,7 +643,7 @@ function render(){
   bx.globalAlpha=1;
   if(S.banner){const b=S.banner,a=Math.min(1,b.life*2,(2.4-b.life)*4);bx.globalAlpha=Math.max(0,a);
     bx.fillStyle='rgba(18,8,6,.6)';bx.fillRect(0,H*.38,W,cs*2.2);
-    bx.font=Math.round(cs*1.05)+'px "Rubik Dirt", Impact, sans-serif';bx.fillStyle='#e0a13a';bx.fillText(b.text,W/2,H*.38+cs*.85);
+    bx.font=Math.round(cs*1.05)+'px "Rubik Dirt", Impact, sans-serif';const lt=bx.measureText(b.text).width;if(lt>W*.92)bx.font=Math.floor(cs*1.05*W*.92/lt)+'px "Rubik Dirt", Impact, sans-serif';bx.fillStyle='#e0a13a';bx.fillText(b.text,W/2,H*.38+cs*.85);
     bx.font='600 '+Math.round(cs*.36)+'px "Chakra Petch", sans-serif';bx.fillStyle='#ffd98a';bx.fillText(b.sub,W/2,H*.38+cs*1.7);bx.globalAlpha=1;}
   if(S.state==='over'){bx.fillStyle='rgba(10,4,2,.55)';bx.fillRect(0,0,W,H);}
   bx.restore();
@@ -629,7 +653,7 @@ function render(){
     bx.save();roundRect(bx,0,y0,W,sh,6);bx.clip();
     S.nextRow.forEach((x,c)=>bx.drawImage(earthSprite(x),c*cs,y0,cs,cs));
     bx.fillStyle='rgba(10,4,2,.55)';bx.fillRect(0,y0,W,sh);
-    const prog=S.state==='menu'?0:Math.min(1,S.riseT/riseInterval());
+    const prog=S.state==='menu'?0:Math.max(0,Math.min(1,S.riseT/riseInterval()));
     bx.fillStyle=prog>.8?'rgba(255,75,58,'+(.7+.3*Math.sin(S.time*14))+')':'#e0a13a';bx.fillRect(0,y0,W*prog,Math.max(3,sh*.22));
     bx.restore();
   }
@@ -664,7 +688,7 @@ function emptyGrid(){grid=[];for(let r=0;r<ROWS;r++)grid.push(new Array(COLS).fi
 function startGame(){
   au();emptyGrid();bag=[];R=null;
   Object.assign(S,{state:'fall',score:0,destroyed:0,depth:0,zone:0,level:1,colors:5,cascade:0,maxCascade:1,piece:null,next:null,
-    fallT:0,lockT:0,lockMoves:0,riseT:0,soft:false,recent:new Set(),sel:null,pendingTNT:[],ores:{},playTime:0,particles:[],popups:[],beams:[],rings:[],
+    fallT:0,lockT:0,lockMoves:0,riseT:0,soft:false,recent:new Set(),sel:null,pendingTNT:[],ores:{},playTime:0,continuou:0,particles:[],popups:[],beams:[],rings:[],
     banner:{text:'Terra Vermelha',sub:'boa escavação',life:1.8}});
   for(let i=0;i<4;i++)grid[ROWS-1-i]=newEarthRow();
   S.nextRow=newEarthRow();
@@ -677,16 +701,34 @@ function demoBoard(){
 function gameOver(why){
   if(S.state==='over')return;
   S.state='over';S.soft=false;rep.left=rep.right=null;SFX.over();S.shake=12;
-  const prev=localBest();let rec=!prev||S.score>prev.score;
-  store.set('subsolo-best',{score:Math.max(S.score,prev?prev.score:0),depth:Math.max(S.depth,prev?prev.depth:0)});
-  const stats={score:S.score,depth:S.depth,level:S.level,maxCascade:S.maxCascade,ores:Object.assign({},S.ores),duration:Math.round(S.playTime),reason:why,localRecord:rec&&S.score>0};
+  // recorde e ranking só contam a parte sem prêmio: depois de continuar, nada disso muda
+  const prev=localBest();let rec=!S.continuou&&(!prev||S.score>prev.score);
+  if(!S.continuou)store.set('subsolo-best',{score:Math.max(S.score,prev?prev.score:0),depth:Math.max(S.depth,prev?prev.depth:0)});
+  const stats={score:S.score,depth:S.depth,level:S.level,maxCascade:S.maxCascade,ores:Object.assign({},S.ores),duration:Math.round(S.playTime),reason:why,continuou:S.continuou,localRecord:rec&&S.score>0};
   setTimeout(()=>{if(S.state==='over'&&Game.onOver)Game.onOver(stats);},900);
+}
+/* Prêmio: volta de onde caiu. Abre o teto da mina e segura a terra por uns segundos. */
+function continuar(){
+  if(S.state!=='over')return false;
+  au();
+  for(let r=0;r<ROWS-6;r++)for(let c=0;c<COLS;c++){const x=grid[r][c];if(x)burst(r,c,x.t==='g'?gemColor(x):EARTH[x.k].pal[1],3);grid[r][c]=null;}
+  grid.forEach(row=>row.forEach(x=>{if(x){x.clr=0;x.oy=0;x.vy=0;}}));
+  R=null;rep.left=rep.right=null;
+  Object.assign(S,{state:'fall',piece:null,cascade:0,fallT:0,lockT:0,lockMoves:0,riseT:-6,soft:false,recent:new Set(),sel:null,pendingTNT:[],shake:0,
+    continuou:S.continuou+1,banner:{text:'De volta',sub:'a lanterna acendeu de novo',life:1.8}});
+  SFX.bonus();spawnPiece();return true;
+}
+function setTema(id){tema=id;cache={};drawNext();}
+/* amostra para a oficina */
+function amostra(cv,id){
+  const t0=tema,g=cv.getContext('2d'),n=GEMS.length,w=cv.width/n;tema=id;
+  g.clearRect(0,0,cv.width,cv.height);for(let i=0;i<n;i++)g.drawImage(gemSprite(i),i*w,(cv.height-w)/2,w,w);tema=t0;
 }
 function togglePause(){
   if(S.state==='paused'){S.state=S.prevState;if(Game.onPause)Game.onPause(false);}
   else if(S.state==='fall'||S.state==='resolve'){S.prevState=S.state;S.state='paused';S.soft=false;rep.left=rep.right=null;if(Game.onPause)Game.onPause(true);}
 }
-function toggleMute(){au();AU.muted=!AU.muted;if(AU.master)AU.master.gain.value=AU.muted?0:.55;$('btnMute').textContent=AU.muted?'✕':'♪';$('btnMute').style.opacity=AU.muted?.5:1;}
+function toggleMute(){au();AU.muted=!AU.muted;if(AU.master)AU.master.gain.value=AU.muted?0:.55;$('btnMute').classList.toggle('mudo',AU.muted);$('btnMute').setAttribute('aria-pressed',AU.muted);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.state==='fall'||S.state==='resolve'))togglePause();});
 
 /* ---------------- ENTRADA ---------------- */
@@ -752,12 +794,13 @@ requestAnimationFrame(frame);
 
 const Game={
   start:startGame,
+  continuar,setTema,amostra,
   togglePause,
   quit(){demoBoard();},
   get state(){return S.state;},
   localBest,
   onOver:null,onPause:null,
-  _t:{S,get grid(){return grid;},update,act,trySwap,findClears}
+  _t:{S,get grid(){return grid;},update,act,trySwap,findClears,gameOver,earthSprite,gemSprite}
 };
 window.Game=Game;
 })();

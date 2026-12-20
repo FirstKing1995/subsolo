@@ -4,9 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#170b08">
-<meta name="description" content="Subsolo: Tetris com gemas no modo escavação. Cave até onde a terra deixar e entre no ranking.">
+<meta name="description" content="Blocos de gema caem, a terra sobe. Junte três cores iguais, quebre a rocha e cave o mais fundo que der. Grátis, direto no navegador.">
 <title>Subsolo — escavação infinita</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛏️</text></svg>">
+<link rel="canonical" href="https://subsolo.obrasa.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brasa Jogos">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://subsolo.obrasa.com.br/">
+<meta property="og:title" content="Subsolo: cave até onde a terra deixar">
+<meta property="og:description" content="Junte gemas, quebre a rocha e suba no ranking. Grátis, direto no navegador.">
+<meta property="og:image" content="https://subsolo.obrasa.com.br/arte/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,7 +26,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Subsolo">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=1.1.0">
 </head>
 <body>
 <div id="app">
@@ -24,22 +35,22 @@
     <div class="stat"><span class="lbl">Pontos</span><b id="score">0</b></div>
     <div class="stat"><span class="lbl">Profundidade</span><b id="depth">0 m</b></div>
     <div class="stat lvl"><span class="lbl">Nível</span><b id="level">1</b></div>
-    <div class="btns"><button id="btnPause" aria-label="Pausar">❚❚</button><button id="btnMute" aria-label="Som">♪</button></div>
+    <div class="btns"><button id="btnPause" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button id="btnMute" aria-label="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="corte" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
   </header>
   <div class="strata"><span id="zone">Terra Vermelha</span><span id="cascade"></span></div>
   <main class="stage" id="stage"><canvas id="board" aria-label="Tabuleiro do jogo"></canvas></main>
   <div class="quick" id="quick">
-    <button data-act="cyc"><span>◆</span> trocar cores</button>
-    <button data-act="drop" class="drop"><span>⤓</span> soltar</button>
+    <button data-act="cyc"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/></svg></span> trocar cores</button>
+    <button data-act="drop" class="drop"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M5 20h14"/></svg></span> soltar</button>
   </div>
   <nav class="controls" id="controls">
     <div class="pad">
-      <button data-act="left" aria-label="Esquerda">◀</button>
-      <button data-act="right" aria-label="Direita">▶</button>
+      <button data-act="left" aria-label="Esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cheio" d="M17 4v16L5 12z"/></svg></button>
+      <button data-act="right" aria-label="Direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cheio" d="M7 4v16l12-8z"/></svg></button>
     </div>
     <div class="pad">
-      <button data-act="rot" aria-label="Girar">⟳</button>
-      <button data-act="down" aria-label="Descer">▼</button>
+      <button data-act="rot" aria-label="Girar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
+      <button data-act="down" aria-label="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cheio" d="M4 7h16l-8 12z"/></svg></button>
     </div>
   </nav>
   <p class="keys"><kbd>←</kbd><kbd>→</kbd> mover &nbsp; <kbd>↑</kbd> girar &nbsp; <kbd>C</kbd> trocar cores &nbsp; <kbd>↓</kbd> acelerar &nbsp; <kbd>Espaço</kbd> soltar &nbsp; <kbd>P</kbd> pausa &nbsp; arraste gemas pousadas para trocar</p>
@@ -50,28 +61,31 @@
   <div class="card">
     <h1>Subsolo</h1>
     <p class="tag">Cave até onde a terra deixar.</p>
+    <div class="actions inicio">
+      <button class="go" id="btnStart">Começar a cavar</button>
+    </div>
     <details class="how" id="howTo">
       <summary>Como jogar</summary>
       <div class="body">
-        <p>As peças caem como no Tetris. Cada bloco é uma gema.</p>
+        <p>As peças caem do alto da mina. Cada bloco é uma gema.</p>
         <p>Só a cor importa: junte <em>3 ou mais</em> gemas iguais em linha ou coluna para quebrar.</p>
         <p>Quanto maior o grupo, mais forte o golpe na rocha encostada: 3 gemas tiram 1 ponto de dureza, 4 tiram 2, 5 tiram 3.</p>
         <p>As bolinhas na rocha mostram a dureza que falta. Terra 1, argila 2, pedra 3, granito 4, basalto 5.</p>
         <p>Arraste uma gema pousada para trocar com a vizinha, se formar grupo. 4 em linha vira <em>bomba</em>, L ou T vira <em>estrela</em>, 5 vira <em>hipercubo</em>.</p>
         <p>A terra sobe do fundo. Encostou no teto, você foi soterrado.</p>
+        <p>Minérios e metros cavados rendem <em>pepitas</em>, que compram novos visuais de gema na oficina.</p>
       </div>
     </details>
     <section class="acct" id="acct"></section>
     <div class="actions">
-      <button class="go" id="btnStart">Começar a cavar</button>
-    </div>
-    <div class="actions">
       <button class="link" id="btnRankStart">Ver ranking</button>
+      <button class="link" id="btnOficina">Oficina</button>
       <button class="link" id="btnInstall" hidden>Instalar no celular</button>
     </div>
     <p class="note" id="instalarDica" hidden></p>
     <p class="note" id="filaAviso" hidden></p>
     <div class="best" id="bestStart"></div>
+    <nav class="pe" aria-label="Sobre o jogo"><a class="link-completo" target="_blank" rel="noopener">Versão completa</a><a href="https://obrasa.com.br/privacidade" target="_blank" rel="noopener">Privacidade</a><a href="https://obrasa.com.br/termos" target="_blank" rel="noopener">Termos</a><a href="creditos.html" target="_blank" rel="noopener">Créditos</a><span id="versao"></span></nav>
   </div>
 </div>
 
@@ -100,12 +114,27 @@
       <div><span>Maior cascata</span><b id="oCasc">x1</b></div>
     </div>
     <div class="orelist" id="oOres"></div>
+    <div class="premios" id="premios">
+      <p class="pepitas" id="oPepitas" aria-live="polite"></p>
+      <button class="ghost premio" id="btnDobrar"></button>
+      <button class="ghost premio" id="btnContinuar"></button>
+    </div>
     <p class="submit" id="submitMsg"></p>
     <div class="actions">
       <button class="go" id="btnAgain">Cavar de novo</button>
       <button class="ghost" id="btnRankOver">Ranking</button>
     </div>
     <button class="link" id="btnMenu">Voltar ao menu</button>
+  </div>
+</div>
+
+<!-- Oficina -->
+<div class="ov" id="ovOficina">
+  <div class="card rank">
+    <h2>Oficina</h2>
+    <p class="why">Você tem <b id="ofPepitas">0</b> pepitas. O visual não muda a pontuação.</p>
+    <div class="temas" id="temas"></div>
+    <button class="go small" id="btnOficinaClose">Fechar</button>
   </div>
 </div>
 
@@ -121,9 +150,11 @@
   </div>
 </div>
 
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/game.js"></script>
-<script src="js/app.js"></script>
+<script src="js/config.js?v=1.1.0"></script>
+<script src="js/api.js?v=1.1.0"></script>
+<script src="js/recompensa.js?v=1.1.0"></script>
+<script src="js/cofre.js?v=1.1.0"></script>
+<script src="js/game.js?v=1.1.0"></script>
+<script src="js/app.js?v=1.1.0"></script>
 </body>
 </html>
